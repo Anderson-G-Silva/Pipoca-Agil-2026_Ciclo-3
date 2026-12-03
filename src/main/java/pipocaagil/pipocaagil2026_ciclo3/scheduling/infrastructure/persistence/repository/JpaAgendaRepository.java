@@ -7,6 +7,8 @@ import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.Agenda;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.AgendaRepository;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.AvailableSlot;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.CareModality;
+import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.MedicalSpecialty;
+import pipocaagil.pipocaagil2026_ciclo3.service.domain.PatientAgenda;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -94,6 +96,20 @@ public class JpaAgendaRepository implements AgendaRepository {
      ORDER BY a.slot_date, a.slot_time, d.name
     """.formatted(ZONE);
 
+    /*private static final String PATIENT_AGENDA = """
+    SELECT a.slot_date, 
+           a.slot_time, 
+           d.name AS doctor_name, 
+           d.specialty, 
+           p.name AS patient_name
+      FROM agenda a
+      JOIN doctor d ON d.id = a.doctor_id
+      JOIN patient p ON p.id = a.patient_id
+    WHERE a.patient_id = ?
+      AND ((a.slot_date + a.slot_time) AT TIME ZONE '%s') > now()
+    ORDER BY a.slot_date, a.slot_time
+    """.formatted(ZONE);*/
+
 
 
     @Override
@@ -150,4 +166,15 @@ public class JpaAgendaRepository implements AgendaRepository {
                         CareModality.valueOf(rs.getString("modality"))),
                 specialty, from, to);
     }
+
+    /*@Override
+    public List<PatientAgenda> findPatientAgenda(UUID patientId) {
+        return jdbc.query(PATIENT_AGENDA,  (rs,  i)-> new PatientAgenda(
+                rs.getObject("slot_date", LocalDate.class),
+                rs.getObject("slot_time", LocalTime.class),
+                rs.getString("doctor_name"),
+                MedicalSpecialty.valueOf(rs.getString("speciality")),
+                rs.getString("patient_name")
+        ), patientId.toString());
+    }*/
 }
