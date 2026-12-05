@@ -24,8 +24,6 @@ import pipocaagil.pipocaagil2026_ciclo3.auth.application.SaveUserUserCase;
 import pipocaagil.pipocaagil2026_ciclo3.auth.infrastructure.http.request.CompanionRequest;
 import pipocaagil.pipocaagil2026_ciclo3.auth.infrastructure.http.request.EmployeeRequest;
 import pipocaagil.pipocaagil2026_ciclo3.auth.infrastructure.http.request.LoginRequest;
-import pipocaagil.pipocaagil2026_ciclo3.auth.infrastructure.http.response.LoginResponse;
-import pipocaagil.pipocaagil2026_ciclo3.auth.infrastructure.persistence.entity.UserEntity;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.application.FindPacientByCpfUseCase;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.Patient;
 import pipocaagil.pipocaagil2026_ciclo3.util.mapper.MapperUser;
@@ -103,9 +101,9 @@ public class UserController {
     @Operation(
             summary = "Autentica o usuário",
             description = "Autentica usuário e senha cadastrados no banco de dados")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest body,
-                                               HttpServletRequest request,
-                                               HttpServletResponse response) {
+    public ResponseEntity<Void> login(@RequestBody LoginRequest body,
+                                      HttpServletRequest request,
+                                      HttpServletResponse response) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(body.email(), body.password()));
 
@@ -114,17 +112,6 @@ public class UserController {
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
 
-        UserEntity userEntity = (UserEntity) auth.getPrincipal();
-
-        LoginResponse payload = new LoginResponse(
-                userEntity.getId(),
-                userEntity.getUsername(),
-                userEntity.getEmail(),
-                userEntity.getUserType(),
-                userEntity.getPatientId()
-
-        );
-
-        return ResponseEntity.ok(payload);
+        return ResponseEntity.ok().build();
     }
 }
